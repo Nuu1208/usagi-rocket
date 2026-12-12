@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#130e22">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-title" content="うさぎロケット">
+  <title>うさぎのロケット｜星あつめミッション</title>
+  <link rel="icon" href="assets/rabbit-rocket.webp">
+  <link rel="apple-touch-icon" href="assets/app-icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <span class="brand-mark"><img src="assets/rabbit-rocket.webp" alt="" width="19" height="29"></span>
+        <span>うさぎ宇宙局</span>
+      </div>
+      <div class="utilities">
+        <button class="utility" id="sound" type="button" aria-label="サウンド" aria-pressed="true">
+          <span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label" aria-hidden="true">サウンド ON</span>
+        </button>
+        <button class="utility" id="help" type="button" aria-haspopup="dialog">
+          <span class="question-icon" aria-hidden="true">?</span><span>あそびかた</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell main">
+    <section class="mission" id="mission" aria-label="星あつめミッション">
+      <div class="cover" aria-hidden="true"></div>
+      <div class="intro" id="intro">
+        <p class="mission-name"><span aria-hidden="true">✦</span> 星あつめミッション</p>
+        <h1>うさぎの<br><em>ロケット</em></h1>
+        <p class="intro-copy">星にタイミングを合わせて、ロケットを発射！<br>うさぎといっしょに、夜空の星をあつめよう。</p>
+        <button class="primary" id="start" type="button"><span class="play-icon" aria-hidden="true"></span>ゲームスタート</button>
+        <p class="shortcut keyboard-hint"><kbd>Space</kbd> でもスタート</p>
+      </div>
+
+      <div class="flight-panel" id="flight" hidden>
+        <div class="flight-header">
+          <div class="flight-heading"><span aria-hidden="true">✦</span> 星の真下で発射！</div>
+          <span id="attempt" class="attempt">1 / 5</span>
+        </div>
+        <div class="playfield" id="playfield">
+          <div class="star-row" aria-hidden="true"></div>
+          <div class="target" id="target" aria-hidden="true"><span>★</span></div>
+          <div class="runway" aria-hidden="true"></div>
+          <div class="sightline" id="sightline" aria-hidden="true"></div>
+          <div class="ship" id="ship" aria-hidden="true">
+            <img src="assets/rabbit-rocket.webp" alt="" width="190" height="300">
+            <span class="exhaust"></span>
+          </div>
+          <div class="burst" id="burst" aria-hidden="true"></div>
+          <div class="feedback" id="feedback" role="status"></div>
+        </div>
+        <div class="flight-controls">
+          <button class="primary" id="launch" type="button"><span aria-hidden="true">↑</span> ロケット発射</button>
+          <p class="shortcut"><span class="touch-hint">星が見える画面のどこをタップしても発射</span><span class="keyboard-hint">ゲーム画面をクリック または <kbd>Space</kbd></span></p>
+        </div>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <span class="result-icon" id="result-icon" aria-hidden="true">★</span>
+        <p class="mission-name" id="result-record" hidden><span aria-hidden="true">✦</span> ハイスコア更新</p>
+        <h2 id="result-title">ミッションクリア！</h2>
+        <p id="result-description"></p>
+        <button class="primary" id="replay" type="button"><span aria-hidden="true">↻</span> もう一度あそぶ</button>
+      </div>
+    </section>
+
+    <section class="instruments" aria-label="プレイ記録">
+      <div class="instrument">
+        <span class="meter-icon score-icon" aria-hidden="true">★</span>
+        <div><div class="meter-label">スコア</div><strong id="score">0</strong><span class="unit">点</span></div>
+      </div>
+      <div class="instrument">
+        <span class="meter-icon fuel-icon" aria-hidden="true"><img src="assets/rabbit-rocket.webp" alt="" width="17" height="26"></span>
+        <div><div class="meter-label">のこりロケット</div><strong id="remaining">5</strong><span class="unit">機</span></div>
+        <div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="instrument">
+        <span class="meter-icon best-icon" aria-hidden="true">♛</span>
+        <div><div class="meter-label">ハイスコア</div><strong id="best">0</strong><span class="unit">点</span></div>
+      </div>
+    </section>
+
+    <div class="goal" id="goal">
+      <div class="goal-caption"><span class="goal-spark" aria-hidden="true">✧</span> <strong>ミッション目標</strong><span class="goal-rule">星に3回当ててクリア！</span></div>
+      <div class="progress"><span class="goal-stars" id="goal-stars" aria-hidden="true"><i>★</i><i>★</i><i>★</i></span><span id="hit-count">0 / 3</span></div>
+    </div>
+  </main>
+
+  <dialog id="instructions" class="instructions" aria-labelledby="instructions-title">
+    <div class="dialog-header">
+      <h2 id="instructions-title">あそびかた</h2>
+      <form method="dialog"><button class="close" type="submit" aria-label="閉じる" autofocus>×</button></form>
+    </div>
+    <ol>
+      <li>うさぎのロケットが左右に動くよ。</li>
+      <li>星の真下に来たら、画面をタップするかスペースキーを押して発射！</li>
+      <li>5機のロケットで星に3回当てるとクリア。</li>
+    </ol>
+    <p class="scoring-rule"><span>当たり <strong>100点</strong></span><span>ど真ん中 <strong>200点</strong></span></p>
+    <form method="dialog"><button class="primary" type="submit">とじる</button></form>
+  </dialog>
+</body>
+</html>

@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 const cachePrefix = `rabbit-rocket:${scope}:`;
 // Bump the version when any precached file changes.
-const cacheName = `${cachePrefix}v2`;
+const cacheName = `${cachePrefix}v3`;
 const files = [
   "./", "style.css", "game.js", "manifest.webmanifest",
   "assets/moon-flight.webp", "assets/rabbit-rocket.webp", "assets/cloud-landing.webp", "assets/rounded-japanese.woff2",

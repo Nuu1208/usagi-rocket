@@ -371,18 +371,52 @@ kbd {
 .result-icon { display: block; color: var(--gold); font: 64px/1.1 system-ui, sans-serif; margin-bottom: 8px; text-shadow: 0 0 24px #ffad656a; }
 .result h2 { margin: 12px 0 0; font-size: clamp(24px, 4.9vw, 42px); line-height: 1.15; letter-spacing: -.035em; color: var(--peach); }
 .result > p:not(.mission-name) { color: var(--stardust); margin: 12px 0 20px; }
-.mission[data-scene="landing"] .result { min-width: min(340px, 88%); padding-block: 16px 24px; }
-.cloud-landing {
-  display: block;
-  width: min(215px, 100%);
-  height: auto;
-  margin: 0 auto 10px;
-  animation: cloud-arrival .72s ease-out both;
+.mission[data-scene="landing"] .result {
+  width: 100%;
+  max-width: none;
+  padding: 22px clamp(12px, 4vw, 48px) 24px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
+.mission[data-scene="landing"] #result-description { margin: 8px 0 12px; }
+.cloud-sky {
+  position: relative;
+  height: clamp(240px, 37svh, 298px);
+  overflow: hidden;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 10% 72%, #f1c5ec 1px, transparent 2px),
+    radial-gradient(circle at 22% 24%, #e4bbf2 1px, transparent 2.5px),
+    radial-gradient(circle at 47% 17%, #ffd18d 1px, transparent 2px),
+    radial-gradient(circle at 75% 64%, #e4bbf2 1px, transparent 2px),
+    radial-gradient(circle at 92% 30%, #ffd18d 1px, transparent 2.5px),
+    linear-gradient(170deg, #24152f, #513660);
+  box-shadow: inset 0 0 0 1px #d8b9ff4d;
+  touch-action: pan-y;
+}
+.cloud-sky:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.cloud-hint { margin: 8px 0 12px; color: var(--moonlight); font-size: 13px; font-weight: 700; }
+.cloud-hint span { color: var(--gold); }
+.cloud-landing {
+  position: absolute;
+  left: var(--cloud-x, 50%);
+  top: var(--cloud-y, 50%);
+  transform: translate(calc(0% - var(--cloud-x, 50%)), calc(0% - var(--cloud-y, 50%)));
+  display: block;
+  width: min(48%, 236px);
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  animation: cloud-arrival .4s ease-out both;
+}
+.cloud-landing.is-held { cursor: grabbing; }
 @keyframes cloud-arrival {
-  0% { opacity: 0; transform: translateY(-26px) scale(.94); }
-  68% { opacity: 1; transform: translateY(4px) scale(1.01); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: .3; }
+  to { opacity: 1; }
 }
 
 .instructions {
@@ -470,7 +504,7 @@ kbd {
   .target { width: 52px; height: 52px; font-size: 31px; }
   .ship { width: 39px; }
   .result { padding-inline: 14px; }
-  .cloud-landing { width: min(185px, 100%); }
+  .cloud-landing { width: min(50%, 196px); }
 }
 
 @media (max-width: 345px) {

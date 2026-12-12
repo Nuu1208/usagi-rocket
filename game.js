@@ -9,7 +9,8 @@ const FEEDBACK_MS = 950;
 
 const ids = [
   "mission", "intro", "start", "flight", "attempt", "playfield", "target",
-  "sightline", "ship", "burst", "feedback", "launch", "result", "result-icon", "cloud-landing",
+  "sightline", "ship", "burst", "feedback", "launch", "result", "result-icon",
+  "cloud-play", "cloud-sky", "cloud-landing",
   "result-record", "result-title", "result-description", "replay", "score",
   "remaining", "pips", "best", "goal-stars", "hit-count", "help", "instructions", "sound",
 ];
@@ -39,6 +40,7 @@ let elapsed = 0;
 let previousFrame = 0;
 let frameId = 0;
 let game;
+let cloudGrab;
 
 function playSound(notes) {
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
@@ -186,9 +188,10 @@ function finishGame() {
   ui.mission.dataset.scene = cleared ? "landing" : "result";
   ui.flight.hidden = true;
   ui.result.hidden = false;
-  ui["cloud-landing"].hidden = !cleared;
+  ui["cloud-play"].hidden = !cleared;
+  ui["cloud-landing"].style.removeProperty("--cloud-x");
+  ui["cloud-landing"].style.removeProperty("--cloud-y");
   ui["result-icon"].hidden = cleared;
-  ui["result-icon"].textContent = "✧";
   ui["result-title"].textContent = cleared ? "くもについたよ！" : "つぎはきっと！";
   ui["result-record"].hidden = game.score <= game.startingBest;
   ui["result-description"].textContent = cleared
@@ -196,9 +199,59 @@ function finishGame() {
     : `5回中${game.hits}回ヒット・${game.score}点`;
   if (cleared) playSound([523, 659, 784, 1047]);
   if (focusWasInGame || document.activeElement === document.body) {
-    ui.replay.focus({ preventScroll: true });
+    const nextControl = cleared ? ui["cloud-sky"] : ui.replay;
+    nextControl.focus({ preventScroll: true });
   }
 }
+
+const cloud = ui["cloud-landing"];
+const cloudSky = ui["cloud-sky"];
+
+function moveCloud(left, top) {
+  const bounds = cloudSky.getBoundingClientRect();
+  const travelX = Math.max(1, bounds.width - cloud.offsetWidth);
+  const travelY = Math.max(1, bounds.height - cloud.offsetHeight);
+  // Store positions as a percentage of free space so the cloud stays in view when the phone turns.
+  const x = Math.min(1, Math.max(0, (left - bounds.left) / travelX));
+  const y = Math.min(1, Math.max(0, (top - bounds.top) / travelY));
+  cloud.style.setProperty("--cloud-x", `${x * 100}%`);
+  cloud.style.setProperty("--cloud-y", `${y * 100}%`);
+}
+
+cloud.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || cloudGrab) return;
+
+  const bounds = cloud.getBoundingClientRect();
+  cloudGrab = {
+    pointerId: event.pointerId,
+    x: event.clientX - bounds.left,
+    y: event.clientY - bounds.top,
+  };
+  cloud.setPointerCapture(event.pointerId);
+  cloud.classList.add("is-held");
+});
+cloud.addEventListener("pointermove", (event) => {
+  if (cloudGrab?.pointerId !== event.pointerId) return;
+  moveCloud(event.clientX - cloudGrab.x, event.clientY - cloudGrab.y);
+});
+cloud.addEventListener("lostpointercapture", (event) => {
+  if (cloudGrab?.pointerId !== event.pointerId) return;
+  cloudGrab = null;
+  cloud.classList.remove("is-held");
+});
+cloudSky.addEventListener("click", (event) => {
+  if (event.target !== cloudSky) return;
+  moveCloud(event.clientX - cloud.offsetWidth / 2, event.clientY - cloud.offsetHeight / 2);
+});
+cloudSky.addEventListener("keydown", (event) => {
+  const offsets = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] };
+  const offset = offsets[event.key];
+  if (!offset) return;
+
+  event.preventDefault();
+  const bounds = cloud.getBoundingClientRect();
+  moveCloud(bounds.left + offset[0], bounds.top + offset[1]);
+});
 
 function tick(now) {
   const delta = previousFrame ? Math.min(now - previousFrame, 50) : 0;
@@ -234,6 +287,7 @@ ui.sound.addEventListener("click", () => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.code !== "Space" || event.altKey || event.ctrlKey || event.metaKey || ui.instructions.open) return;
+  if (event.target === cloudSky) return;
   if (event.target.closest("button") && ![ui.start, ui.launch, ui.replay].includes(event.target)) return;
 
   event.preventDefault();

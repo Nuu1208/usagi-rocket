@@ -9,7 +9,7 @@ const FEEDBACK_MS = 950;
 
 const ids = [
   "mission", "intro", "start", "flight", "attempt", "playfield", "target",
-  "sightline", "ship", "burst", "feedback", "launch", "result", "result-icon",
+  "sightline", "ship", "burst", "feedback", "launch", "result", "result-icon", "cloud-landing",
   "result-record", "result-title", "result-description", "replay", "score",
   "remaining", "pips", "best", "goal-stars", "hit-count", "help", "instructions", "sound",
 ];
@@ -183,13 +183,17 @@ function finishGame() {
   phase = "result";
   const cleared = game.hits >= GOAL;
   const focusWasInGame = ui.flight.contains(document.activeElement);
-  ui.mission.dataset.scene = "result";
+  ui.mission.dataset.scene = cleared ? "landing" : "result";
   ui.flight.hidden = true;
   ui.result.hidden = false;
-  ui["result-icon"].textContent = cleared ? "★" : "✧";
-  ui["result-title"].textContent = cleared ? "ミッションクリア！" : "つぎはきっと！";
+  ui["cloud-landing"].hidden = !cleared;
+  ui["result-icon"].hidden = cleared;
+  ui["result-icon"].textContent = "✧";
+  ui["result-title"].textContent = cleared ? "くもについたよ！" : "つぎはきっと！";
   ui["result-record"].hidden = game.score <= game.startingBest;
-  ui["result-description"].textContent = `5回中${game.hits}回ヒット・${game.score}点`;
+  ui["result-description"].textContent = cleared
+    ? `おほしさまを ${game.hits}こ あつめたよ！`
+    : `5回中${game.hits}回ヒット・${game.score}点`;
   if (cleared) playSound([523, 659, 784, 1047]);
   if (focusWasInGame || document.activeElement === document.body) {
     ui.replay.focus({ preventScroll: true });
